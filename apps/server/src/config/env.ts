@@ -10,10 +10,10 @@ dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
+  CLIENT_URL: z.string().default('https://sant-sudha-sagar-guashala-sironj.vercel.app/'),
   FRONTEND_URL: z.string().optional().default(''),
-  PUBLIC_SITE_URL: z.string().optional().default(''),
-  MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/gaushala_dev'),
+  PUBLIC_SITE_URL: z.string().optional().default('https://sant-sudha-sagar-guashala-sironj.vercel.app/'),
+  MONGODB_URI: z.string().default(''),
   LEGACY_MONGODB_URI: z.string().optional().default(''),
   SESSION_SECRET: z
     .string()
@@ -67,7 +67,7 @@ function resolvePublicSiteUrl(): string {
     }
     return PRODUCTION_FRONTEND_ORIGIN;
   }
-  return 'http://localhost:5173';
+  return 'https://sant-sudha-sagar-guashala-sironj.vercel.app/';
 }
 
 export const env = {
