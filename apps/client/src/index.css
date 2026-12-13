@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/manrope/800.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/500.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+@import "@fontsource/tiro-devanagari-hindi/400.css";
+
+@theme {
+  /* Core Institutional Palette (strict, disciplined usage) */
+  --color-ivory: #FAF7F0;
+  --color-cream: #F3EDE1;
+  --color-sand: #E5DDD0;
+  --color-earth: #49372D;
+  --color-earth-deep: #31231B;
+  --color-earth-muted: #6C5A4E;
+  --color-saffron: #C98228;
+  --color-saffron-dark: #A9691A;
+  --color-saffron-soft: #F8EFE0;
+  --color-sage: #829477;
+  --color-sage-dark: #5B6E50;
+  --color-sage-soft: #EEF2EB;
+  --color-terracotta: #A84A32;
+
+  /* Distinct Admin Workspace Tokens */
+  --color-admin-bg: #F6F5F2;
+  --color-admin-sidebar: #221C18;
+  --color-admin-border: #E4E0D8;
+
+  /* Typography — Clean bilingual hierarchy */
+  --font-display: "Manrope", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-serif-accent: "Tiro Devanagari Hindi", Georgia, "Times New Roman", serif;
+
+  /* Restrained shadows */
+  --shadow-soft: 0 1px 3px rgb(49 35 27 / 0.05), 0 4px 16px -4px rgb(49 35 27 / 0.06);
+  --shadow-card: 0 10px 30px -10px rgb(49 35 27 / 0.12);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-earth);
+    background-color: var(--color-ivory);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  html[lang="hi"] h1,
+  html[lang="hi"] h2,
+  html[lang="hi"] h3,
+  html[lang="hi"] .font-display {
+    letter-spacing: -0.005em;
+  }
+
+  .font-serif-accent {
+    font-family: var(--font-serif-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-saffron);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Editorial rich-text prose styling */
+.editorial-prose {
+  color: var(--color-earth);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+.editorial-prose > * + * {
+  margin-top: 1.25em;
+}
+.editorial-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-earth-deep);
+  margin-top: 2.25rem;
+}
+.editorial-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-earth-deep);
+  margin-top: 1.75rem;
+}
+.editorial-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.editorial-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.editorial-prose li + li {
+  margin-top: 0.45rem;
+}
+.editorial-prose blockquote {
+  border-left: 3px solid var(--color-saffron);
+  padding: 0.75rem 1.25rem;
+  background-color: var(--color-cream);
+  color: var(--color-earth-deep);
+  font-family: var(--font-serif-accent);
+  font-size: 1.15rem;
+}
+.editorial-prose a {
+  color: var(--color-saffron-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.editorial-prose strong {
+  font-weight: 700;
+  color: var(--color-earth-deep);
+}
+
+/* TipTap editor body */
+.tiptap-editor .ProseMirror {
+  min-height: 280px;
+  padding: 1.15rem;
+  outline: none;
+}
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9c8c80;
+  pointer-events: none;
+  height: 0;
+}

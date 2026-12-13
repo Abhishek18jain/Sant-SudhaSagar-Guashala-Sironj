@@ -1,0 +1,38 @@
+{
+  "name": "jeev-daya-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sant Sudhasagar Gaushala (Jeev Daya) - bilingual public website and admin dashboard (MERN + TypeScript)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm run dev -w @jeevdaya/server\" \"npm run dev -w @jeevdaya/client\"",
+    "dev:db": "npm run db:dev -w @jeevdaya/server",
+    "build": "npm run build -w @jeevdaya/client && npm run build -w @jeevdaya/server",
+    "start": "npm run start -w @jeevdaya/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "seed": "npm run seed -w @jeevdaya/server",
+    "admin:create": "npm run admin:create -w @jeevdaya/server",
+    "assets:import": "node scripts/import-legacy-assets.mjs",
+    "migrate": "npm run migrate -w @jeevdaya/server",
+    "migrate:validate": "npm run migrate:validate -w @jeevdaya/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

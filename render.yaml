@@ -1,0 +1,47 @@
+# Render Deployment Blueprint — Sant Sudhasagar Gaushala (MERN Platform)
+# Do NOT apply to the existing live EJS service until staging is tested and approved.
+# Deploy as a NEW staging/production service or switch once verified.
+
+services:
+  # Single-service option (recommended for Render free/starter tier: API serves built React SPA + REST API from one origin,
+  # avoiding cross-site cookie issues and keeping latency low).
+  - type: web
+    name: sant-sudhasagar-gaushala-mern
+    runtime: node
+    plan: starter
+    rootDir: .
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER_PREFIX
+        value: gaushala
+      - key: CHATBOT_ENABLED
+        value: "true"
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
