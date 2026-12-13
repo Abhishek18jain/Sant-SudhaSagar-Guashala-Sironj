@@ -1,16 +1,17 @@
-# Render Deployment Blueprint — Sant Sudhasagar Gaushala (MERN Platform)
-# Do NOT apply to the existing live EJS service until staging is tested and approved.
-# Deploy as a NEW staging/production service or switch once verified.
+# Render Deployment Blueprint — Sant Sudhasagar Gaushala (MERN Platform Backend API)
+# Configured for split production deployment:
+#   Frontend (Vercel): https://sant-sudha-sagar-guashala-sironj.vercel.app
+#   Backend  (Render): https://sant-sudhasagar-guashala-sironj.onrender.com
+# (For single-service Render hosting where Express also serves apps/client/dist,
+#  change buildCommand to `npm ci && npm run build`.)
 
 services:
-  # Single-service option (recommended for Render free/starter tier: API serves built React SPA + REST API from one origin,
-  # avoiding cross-site cookie issues and keeping latency low).
   - type: web
-    name: sant-sudhasagar-gaushala-mern
+    name: sant-sudhasagar-guashala-sironj
     runtime: node
     plan: starter
     rootDir: .
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci && npm run build -w @jeevdaya/server
     startCommand: npm run start
     healthCheckPath: /api/health
     autoDeploy: false
@@ -19,16 +20,16 @@ services:
         value: production
       - key: COOKIE_SECURE
         value: "true"
+      - key: CLIENT_URL
+        value: https://sant-sudha-sagar-guashala-sironj.vercel.app
+      - key: PUBLIC_SITE_URL
+        value: https://sant-sudha-sagar-guashala-sironj.vercel.app
       - key: MONGODB_URI
         sync: false
       - key: SESSION_SECRET
         generateValue: true
       - key: IP_HASH_SALT
         generateValue: true
-      - key: CLIENT_URL
-        sync: false
-      - key: PUBLIC_SITE_URL
-        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

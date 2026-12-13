@@ -1,5 +1,7 @@
 import type { Request, Response } from 'express';
 import { changePasswordSchema, loginSchema, profileSchema } from '@jeevdaya/shared';
+import { env } from '../config/env.js';
+import { getClearSessionCookieOptions, SESSION_COOKIE_NAME } from '../config/cors.js';
 import { Admin, hashPassword } from '../models/Admin.js';
 import { AppError } from '../utils/appError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -69,7 +71,7 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
   await new Promise<void>((resolve) => {
     req.session.destroy(() => resolve());
   });
-  res.clearCookie('jeevdaya.sid');
+  res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions(env.COOKIE_SECURE));
   return sendOk(res, { loggedOut: true });
 });
 

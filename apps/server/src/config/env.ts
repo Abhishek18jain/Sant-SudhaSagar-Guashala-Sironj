@@ -2,6 +2,7 @@ import 'dotenv/config';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { normalizeOrigin, PRODUCTION_FRONTEND_ORIGIN } from './cors.js';
 
 // Also load monorepo root .env if running inside apps/server
 dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
@@ -10,7 +11,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CLIENT_URL: z.string().default('http://localhost:5173'),
-  PUBLIC_SITE_URL: z.string().default('http://localhost:5173'),
+  FRONTEND_URL: z.string().optional().default(''),
+  PUBLIC_SITE_URL: z.string().optional().default(''),
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/gaushala_dev'),
   LEGACY_MONGODB_URI: z.string().optional().default(''),
   SESSION_SECRET: z
@@ -20,7 +22,10 @@ const envSchema = z.object({
   COOKIE_SECURE: z
     .string()
     .optional()
-    .transform((v) => v === 'true'),
+    .transform((v) => {
+      if (v === undefined || v.trim() === '') return undefined;
+      return v.trim().toLowerCase() === 'true';
+    }),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
@@ -47,7 +52,30 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+const rawEnv = parsed.data;
+
+function resolvePublicSiteUrl(): string {
+  const explicit = rawEnv.PUBLIC_SITE_URL.trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (rawEnv.NODE_ENV === 'production') {
+    const candidates = [...rawEnv.CLIENT_URL.split(','), ...rawEnv.FRONTEND_URL.split(',')];
+    for (const candidate of candidates) {
+      const origin = normalizeOrigin(candidate);
+      if (origin && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+        return origin;
+      }
+    }
+    return PRODUCTION_FRONTEND_ORIGIN;
+  }
+  return 'http://localhost:5173';
+}
+
+export const env = {
+  ...rawEnv,
+  // Default to secure cross-site cookies in production behind HTTPS if COOKIE_SECURE is omitted
+  COOKIE_SECURE: rawEnv.COOKIE_SECURE ?? (rawEnv.NODE_ENV === 'production'),
+  PUBLIC_SITE_URL: resolvePublicSiteUrl(),
+};
 
 if (env.NODE_ENV === 'production') {
   if (env.SESSION_SECRET.startsWith('dev-only-') || env.SESSION_SECRET.length < 32) {

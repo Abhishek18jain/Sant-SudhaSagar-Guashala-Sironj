@@ -8,7 +8,7 @@ export const generalLimiter = rateLimit({
   limit: 300,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  skip: skipInTest,
+  skip: (req) => env.NODE_ENV === 'test' || req.path === '/health',
   message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests' } },
 });
 

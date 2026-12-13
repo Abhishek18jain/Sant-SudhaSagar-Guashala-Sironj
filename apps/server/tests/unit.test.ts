@@ -12,6 +12,13 @@ import {
   teamMemberInputSchema,
 } from '@jeevdaya/shared';
 import { createApp } from '../src/app.js';
+import {
+  buildAllowedOrigins,
+  getClearSessionCookieOptions,
+  getSessionCookieOptions,
+  normalizeOrigin,
+  PRODUCTION_FRONTEND_ORIGIN,
+} from '../src/config/cors.js';
 import { hashPassword } from '../src/models/Admin.js';
 import { plainTextToHtml, sanitizeRichHtml, stripHtml } from '../src/utils/sanitize.js';
 import { slugify } from '../src/utils/slug.js';
@@ -171,5 +178,62 @@ describe('Express HTTP Routing, Auth Guard & Redirects', () => {
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
     }
+  });
+
+  it('serves API root status in API-only mode and allows Vercel + localhost CORS cleanly', async () => {
+    const root = await request(app).get('/');
+    expect(root.status).toBe(200);
+    expect(root.body.success).toBe(true);
+    expect(root.body.data.health).toBe('/api/health');
+
+    // Production Vercel origin preflight (OPTIONS)
+    const preflight = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', PRODUCTION_FRONTEND_ORIGIN)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'Content-Type, Authorization');
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe(PRODUCTION_FRONTEND_ORIGIN);
+    expect(preflight.headers['access-control-allow-credentials']).toBe('true');
+    expect(preflight.headers['access-control-allow-methods']).toContain('POST');
+    expect(preflight.headers['access-control-allow-headers']).toContain('Authorization');
+    expect(preflight.headers['access-control-allow-headers']).toContain('Content-Type');
+
+    // Development localhost origin allowed in non-production
+    const devRes = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
+    expect(devRes.status).toBe(200);
+    expect(devRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(devRes.headers['access-control-allow-credentials']).toBe('true');
+
+    // Disallowed origin does not receive Access-Control-Allow-Origin
+    const blocked = await request(app).get('/api/health').set('Origin', 'https://untrusted.example.com');
+    expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('normalizes trailing slashes, rejects wildcard origins, and sets cross-site secure cookie flags', () => {
+    expect(normalizeOrigin('https://sant-sudha-sagar-guashala-sironj.vercel.app/')).toBe(
+      PRODUCTION_FRONTEND_ORIGIN,
+    );
+    expect(normalizeOrigin('*')).toBeNull();
+    expect(normalizeOrigin('not-a-url')).toBeNull();
+
+    const prodOrigins = buildAllowedOrigins({
+      nodeEnv: 'production',
+      clientUrl: 'https://sant-sudha-sagar-guashala-sironj.vercel.app/, *',
+    });
+    expect(prodOrigins.has(PRODUCTION_FRONTEND_ORIGIN)).toBe(true);
+    expect(prodOrigins.has('*')).toBe(false);
+    expect(prodOrigins.has('http://localhost:5173')).toBe(false);
+
+    const secureCookie = getSessionCookieOptions(true);
+    expect(secureCookie.httpOnly).toBe(true);
+    expect(secureCookie.secure).toBe(true);
+    expect(secureCookie.sameSite).toBe('none');
+    expect(secureCookie.partitioned).toBe(true);
+
+    const clearCookie = getClearSessionCookieOptions(true);
+    expect(clearCookie.sameSite).toBe('none');
+    expect(clearCookie.secure).toBe(true);
+    expect(clearCookie.partitioned).toBe(true);
   });
 });

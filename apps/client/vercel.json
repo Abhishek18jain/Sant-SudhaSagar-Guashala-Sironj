@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/robots.txt",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/blogs/:legacyId",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/blogs/:legacyId"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

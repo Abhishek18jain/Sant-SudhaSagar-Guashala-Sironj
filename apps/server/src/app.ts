@@ -8,6 +8,12 @@ import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import pinoHttp from 'pino-http';
 import { env } from './config/env.js';
+import {
+  buildAllowedOrigins,
+  createCorsOptions,
+  getSessionCookieOptions,
+  SESSION_COOKIE_NAME,
+} from './config/cors.js';
 import { logger } from './config/logger.js';
 import apiRoutes, { createApiRouter } from './routes/index.js';
 import type { ChatRouterOptions } from './routes/chatRoutes.js';
@@ -24,6 +30,8 @@ export interface CreateAppOptions {
   mongoUri?: string;
   /** Override chatbot service / rate limiter (used in automated tests). */
   chatOptions?: ChatRouterOptions;
+  /** Override allowed CORS origins (used in automated tests). */
+  allowedOrigins?: Set<string>;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
@@ -39,16 +47,17 @@ export function createApp(options: CreateAppOptions = {}) {
     }),
   );
 
-  const allowedOrigins = env.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean);
-  app.use(
-    cors({
-      origin: (origin, cb) => {
-        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-        return cb(null, false);
-      },
-      credentials: true,
-    }),
-  );
+  const allowedOrigins =
+    options.allowedOrigins ??
+    buildAllowedOrigins({
+      nodeEnv: env.NODE_ENV,
+      clientUrl: env.CLIENT_URL,
+      frontendUrl: env.FRONTEND_URL,
+      publicSiteUrl: env.PUBLIC_SITE_URL,
+    });
+  const corsOptions = createCorsOptions(allowedOrigins);
+  app.use(cors(corsOptions));
+  app.options('/{*splat}', cors(corsOptions));
 
   app.use(compression());
   app.use(express.json({ limit: '1mb' }));
@@ -77,17 +86,13 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.use(
     session({
-      name: 'jeevdaya.sid',
+      name: SESSION_COOKIE_NAME,
       secret: env.SESSION_SECRET,
+      proxy: true,
       resave: false,
       saveUninitialized: false,
       store,
-      cookie: {
-        httpOnly: true,
-        sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
-        secure: Boolean(env.COOKIE_SECURE),
-        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-      },
+      cookie: getSessionCookieOptions(env.COOKIE_SECURE),
     }),
   );
 
@@ -123,6 +128,16 @@ export function createApp(options: CreateAppOptions = {}) {
       res.sendFile(path.join(clientDist, 'index.html'));
     });
   } else {
+    app.get('/', (_req, res) => {
+      res.json({
+        success: true,
+        data: {
+          service: 'Sant Sudhasagar Gaushala API',
+          status: 'ok',
+          health: '/api/health',
+        },
+      });
+    });
     app.use(notFound);
   }
 

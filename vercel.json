@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build -w @jeevdaya/client",
+  "outputDirectory": "apps/client/dist",
+  "rewrites": [
+    {
+      "source": "/robots.txt",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/blogs/:legacyId",
+      "destination": "https://sant-sudhasagar-guashala-sironj.onrender.com/blogs/:legacyId"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -25,7 +25,14 @@ import type {
   ChangePasswordInput,
 } from '@jeevdaya/shared';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+import { buildApiUrl } from '../config/api';
+
+export interface HealthStatusDTO {
+  status: 'ok' | 'degraded';
+  dbConnected: boolean;
+  mediaProvider: 'cloudinary' | 'local';
+  timestamp: string;
+}
 
 export class ApiClientError extends Error {
   status: number;
@@ -42,11 +49,12 @@ export class ApiClientError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<{ data: T; meta?: PageMeta }> {
   const isFormData = init?.body instanceof FormData;
-  const res = await fetch(`${API_BASE}${path}`, {
+  const hasJsonBody = init?.body !== undefined && !isFormData;
+  const res = await fetch(buildApiUrl(path), {
     credentials: 'include',
     ...init,
     headers: {
-      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(hasJsonBody ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers ?? {}),
     },
   });
@@ -71,7 +79,7 @@ function uploadWithProgress<T>(
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${API_BASE}${path}`);
+    xhr.open('POST', buildApiUrl(path));
     xhr.withCredentials = true;
 
     xhr.upload.onprogress = (ev) => {
@@ -110,6 +118,9 @@ function qs(params: Record<string, string | number | boolean | undefined>): stri
 }
 
 export const api = {
+  // Health & Diagnostics
+  getHealth: () => request<HealthStatusDTO>('/api/health').then((r) => r.data),
+
   // Public & Bootstrap
   getBootstrap: () => request<PublicSiteDTO>('/api/settings/bootstrap').then((r) => r.data),
   getSettings: () => request<SiteSettings>('/api/settings').then((r) => r.data),
