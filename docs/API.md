@@ -20,6 +20,8 @@ Authentication: HTTP-only session cookie (`jeevdaya.sid`) persisted in MongoDB `
 | GET | `/blogs` | Public | 301 redirect → `/blog` |
 | GET | `/blogs/:legacyId` | Public | 301 redirect → `/blog/:slug` (falls back to `/blog`) |
 
+
+
 ## Authentication (`/api/auth`)
 
 | Method | Path | Auth | Body / Description |
