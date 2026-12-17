@@ -8,6 +8,7 @@
 export function normalizeApiBaseUrl(raw: string | undefined): string {
   if (!raw) return '';
   return raw
+  
     .trim()
     .replace(/\/+$/, '')
     .replace(/\/api$/i, '');
